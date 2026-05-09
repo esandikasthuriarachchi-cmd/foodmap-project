@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Map System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 95%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2d89ef;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Online Food Ordering System</h1>
+
+<div class="box">
+    <h2>User Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+</div>
+
+<div class="box">
+    <h2>Add Food Item</h2>
+    <input type="text" id="foodName" placeholder="Food Name">
+    <input type="number" id="foodPrice" placeholder="Price">
+    <button onclick="addFood()">Add Food</button>
+</div>
+
+<div class="box">
+    <h2>Food Items</h2>
+    <button onclick="loadFoodItems()">Load Food Items</button>
+    <ul id="foodList"></ul>
+</div>
+
+<div class="box">
+    <h2>Create Cart</h2>
+    <button onclick="createCart()">Create Cart</button>
+</div>
+
+<div class="box">
+    <h2>Create Order</h2>
+    <button onclick="createOrder()">Create Order</button>
+</div>
+
+<div class="box">
+    <h2>Make Payment</h2>
+    <button onclick="makePayment()">Pay Rs. 3000</button>
+</div>
+
+<script>
+
+    function loginUser() {
+        fetch("http://localhost:8081/users/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: document.getElementById("loginEmail").value,
+                password: document.getElementById("loginPassword").value
+            })
+        })
+            .then(res => res.text())
+            .then(data => alert(data));
+    }
+
+    function addFood() {
+        fetch("http://localhost:8081/fooditems", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: document.getElementById("foodName").value,
+                price: document.getElementById("foodPrice").value,
+                status: "AVAILABLE",
+                category: {
+                    id: 1
+                }
+            })
+        })
+            .then(() => {
+                alert("Food added successfully");
+                loadFoodItems();
+            });
+    }
+
+    function loadFoodItems() {
+        fetch("http://localhost:8081/fooditems")
+            .then(res => res.json())
+            .then(data => {
+                let list = document.getElementById("foodList");
+                list.innerHTML = "";
+
+                data.forEach(food => {
+                    let li = document.createElement("li");
+                    li.textContent = food.name + " - Rs." + food.price;
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    function createCart() {
+        fetch("http://localhost:8081/cart/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id: 1
+            })
+        })
+            .then(res => res.json())
+            .then(data => alert("Cart created with ID: " + data.id));
+    }
+
+    function createOrder() {
+        fetch("http://localhost:8081/orders/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id: 1
+            })
+        })
+            .then(res => res.json())
+            .then(data => alert("Order created with ID: " + data.id));
+    }
+
+    function makePayment() {
+        fetch("http://localhost:8081/payments/create?orderId=1&amount=3000", {
+            method: "POST"
+        })
+            .then(res => res.json())
+            .then(data => alert("Payment completed: Rs. " + data.amount));
+    }
+
+</script>
+
+</body>
+</html>
